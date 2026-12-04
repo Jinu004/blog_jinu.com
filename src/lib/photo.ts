@@ -19,8 +19,8 @@ export function publicFile(file: string): string | null {
 
 /**
  * Returns the public path of the profile photo, or null when config.photo is empty
- * or the file does not exist in public/. Pages then show the monogram instead,
- * so the build never fails because of a missing photo.
+ * or the file does not exist in public/. Structured data
+ * then leaves the photo out, so the build never fails because of a missing file.
  */
 export function getPhoto(): string | null {
   return publicFile(config.photo ?? '');
@@ -29,14 +29,4 @@ export function getPhoto(): string | null {
 /** "/favicon.png" when public/favicon.png exists, otherwise null (favicon.svg is used). */
 export function getFaviconPng(): string | null {
   return publicFile('/favicon.png');
-}
-
-/** "Jinu Joy" -> "JJ" */
-export function getInitials(): string {
-  return config.author
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((part) => part[0]!.toUpperCase())
-    .slice(0, 2)
-    .join('');
 }

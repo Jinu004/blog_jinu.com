@@ -1,0 +1,147 @@
+---
+// A sample booking conversation. The full conversation is in the HTML, so it reads fine
+// without JavaScript; with it, the visitor can book for themselves.
+const doctors = ['General physician', 'Dermatologist', 'Dentist'];
+const times = ['10:00 am', '11:30 am', '4:15 pm'];
+---
+
+<div class="chat" data-chat data-doctors={JSON.stringify(doctors)} data-times={JSON.stringify(times)}>
+  <div class="chat-top">
+    <p>Clinic reception</p>
+    <button type="button" data-chat-restart hidden>Start again</button>
+  </div>
+  <div class="chat-log" data-chat-log role="log" aria-label="Sample booking conversation">
+    <p class="bubble from-patient"><span class="sr-only">Patient: </span>Hi, I’d like to book an appointment.</p>
+    <p class="bubble from-clinic"><span class="sr-only">Clinic: </span>Hello, and welcome. Which doctor would you like to see?</p>
+    <p class="bubble from-patient"><span class="sr-only">Patient: </span>{doctors[0]}</p>
+    <p class="bubble from-clinic"><span class="sr-only">Clinic: </span>These times are open tomorrow.</p>
+    <p class="bubble from-patient"><span class="sr-only">Patient: </span>{times[1]}</p>
+    <div class="bubble from-clinic booking">
+      <span class="sr-only">Clinic: </span>
+      <strong>Appointment booked</strong>
+      <span>{doctors[0]}</span>
+      <span>Tomorrow, {times[1]}</span>
+    </div>
+  </div>
+  <p class="chat-note">Sample conversation</p>
+</div>
+
+<script>
+  const chat = document.querySelector<HTMLElement>('[data-chat]');
+
+  if (chat && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const log = chat.querySelector<HTMLElement>('[data-chat-log]')!;
+    const restart = chat.querySelector<HTMLButtonElement>('[data-chat-restart]')!;
+    const doctors: string[] = JSON.parse(chat.dataset.doctors!);
+    const times: string[] = JSON.parse(chat.dataset.times!);
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    let run = 0;
+    let touched = false;
+
+    const add = (node: HTMLElement) => {
+      log.append(node);
+      log.scrollTo({ top: log.scrollHeight, behavior: 'smooth' });
+      return node;
+    };
+    const bubble = (from: 'patient' | 'clinic', text: string) => {
+      const p = document.createElement('p');
+      p.className = `bubble from-${from}`;
+      const who = document.createElement('span');
+      who.className = 'sr-only';
+      who.textContent = from === 'patient' ? 'Patient: ' : 'Clinic: ';
+      p.append(who, text);
+      return add(p);
+    };
+    const typing = async (ms: number) => {
+      const dots = document.createElement('p');
+      dots.className = 'bubble from-clinic typing';
+      dots.setAttribute('aria-hidden', 'true');
+      dots.append(...[0, 1, 2].map(() => document.createElement('i')));
+      add(dots);
+      await wait(ms);
+      dots.remove();
+    };
+
+    /** Show options; if nobody taps for a while, the demo continues on its own. */
+    const choose = (options: string[], fallback: number, mine: number) =>
+      new Promise<string>((resolve) => {
+        const row = document.createElement('div');
+        row.className = 'choices';
+        const finish = (value: string) => {
+          clearTimeout(timer);
+          if (mine !== run) return;
+          const hadFocus = row.contains(document.activeElement);
+          row.remove();
+          if (hadFocus) restart.focus({ preventScroll: true });
+          resolve(value);
+        };
+        for (const option of options) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = option;
+          button.addEventListener('click', () => {
+            touched = true;
+            finish(option);
+          });
+          row.append(button);
+        }
+        add(row);
+        const timer = setTimeout(() => {
+          if (!touched && !row.matches(':hover, :focus-within')) finish(options[fallback]!);
+        }, 4200);
+      });
+
+    const play = async () => {
+      const mine = ++run;
+      log.replaceChildren();
+      restart.hidden = false;
+      const over = () => mine !== run;
+      await wait(400);
+      if (over()) return;
+      bubble('patient', "Hi, I’d like to book an appointment.");
+      await wait(600);
+      if (over()) return;
+      await typing(1100);
+      if (over()) return;
+      bubble('clinic', 'Hello, and welcome. Which doctor would you like to see?');
+      const doctor = await choose(doctors, 0, mine);
+      bubble('patient', doctor);
+      await wait(400);
+      if (over()) return;
+      await typing(900);
+      if (over()) return;
+      bubble('clinic', 'These times are open tomorrow.');
+      const time = await choose(times, 1, mine);
+      bubble('patient', time);
+      await wait(400);
+      if (over()) return;
+      await typing(900);
+      if (over()) return;
+      const card = document.createElement('div');
+      card.className = 'bubble from-clinic booking';
+      const title = document.createElement('strong');
+      title.textContent = 'Appointment booked';
+      const lines = [doctor, `Tomorrow, ${time}`].map((text) => {
+        const span = document.createElement('span');
+        span.textContent = text;
+        return span;
+      });
+      card.append(title, ...lines);
+      add(card);
+    };
+
+    restart.addEventListener('click', () => {
+      touched = true;
+      void play();
+    });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer.disconnect();
+        void play();
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(chat);
+  }
+</script>

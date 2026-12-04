@@ -1,0 +1,32 @@
+---
+// One journal entry in a list. `large` is used for the featured entry.
+import FormattedDate from './FormattedDate.astro';
+import { postPath, readingTime, type Post } from '../lib/posts';
+import { categoryLabel } from '../lib/categories';
+
+export interface Props {
+  post: Post;
+  headingLevel?: 'h2' | 'h3';
+  large?: boolean;
+}
+
+const { post, headingLevel = 'h3', large = false } = Astro.props;
+const Heading = headingLevel;
+const { title, description, date, category, draft, cover } = post.data;
+---
+
+<article class:list={['entry', large && 'entry-large']}>
+  {cover && large && <img class="entry-cover" src={cover.src} alt={cover.alt} width="1200" height="675" loading="lazy" decoding="async" />}
+  <p class="entry-meta">
+    <FormattedDate date={date} />
+    <span>{categoryLabel(category)}</span>
+  </p>
+  <div class="entry-main">
+    <Heading class="entry-title">
+      <a href={postPath(post)}>{title}</a>
+      {draft && <span class="badge">Draft</span>}
+    </Heading>
+    <p class="entry-summary">{description}</p>
+  </div>
+  <p class="entry-time">{readingTime(post.body)}</p>
+</article>

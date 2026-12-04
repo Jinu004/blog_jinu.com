@@ -30,18 +30,18 @@ description: One or two sentences.      # required, at most 160 characters
 date: 2026-11-20                        # required, YYYY-MM-DD
 updated: 2026-12-01                     # optional, when you change a published post
 tags: [clinics, whatsapp]               # optional
-category: clinic-diaries                # optional: clinic-diaries (default), clinic-tips, building-receptionai
-cover:                                  # optional; without it a green cover is drawn
+category: clinic-diaries                # optional: clinic-diaries (default), clinic-tips, building-receptionai, workshop
+cover:                                  # optional
   src: /images/front-desk.jpg           # a file in public/images/
   alt: Front desk of a small clinic     # required when there is a cover
-featured: true                          # optional: pin as the big "Latest post" card on /blog
+featured: true                          # optional: pin as the large entry at the top of /blog
 draft: true                             # optional, defaults to false
 ---
 ```
 
-The description is the post's summary. It is used on the blog cards, the home page, the RSS feed and when the post is shared on social media.
+The description is the post's summary. It is used in the journal list, on the home page, the RSS feed and when the post is shared on social media.
 
-The category decides which filter chip the post appears under on `/blog`. Reading time is worked out from the word count.
+The category decides which filter the post appears under on `/blog`. Reading time is worked out from the word count.
 
 ## Drafts
 

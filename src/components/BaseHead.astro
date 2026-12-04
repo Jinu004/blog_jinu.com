@@ -1,5 +1,6 @@
 ---
 import { config } from '../config';
+import geist from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import { getFaviconPng, publicFile } from '../lib/photo';
 
 export interface Props {
@@ -60,8 +61,8 @@ const faviconIco = publicFile('/favicon.ico');
 <meta name="description" content={description} />
 {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
 
-<meta name="color-scheme" content="light" />
-<meta name="theme-color" content="#ffffff" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#080A0F" />
 <meta name="author" content={config.author} />
 <meta name="generator" content={Astro.generator} />
 
@@ -76,6 +77,7 @@ const faviconIco = publicFile('/favicon.ico');
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   )
 }
+<link rel="preload" href={geist} as="font" type="font/woff2" crossorigin />
 <link rel="alternate" type="application/rss+xml" title={config.siteName} href={new URL('rss.xml', site).href} />
 <link rel="sitemap" href="/sitemap-index.xml" />
 
@@ -107,3 +109,6 @@ const faviconIco = publicFile('/favicon.ico');
 {imageAltText && <meta name="twitter:image:alt" content={imageAltText} />}
 
 {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLdText} />}
+
+{/* The phone menu needs JavaScript; the project scenes too. */}
+<noscript><style is:inline>html .nav-desktop { display: flex; gap: 1rem; } .menu-button, .project-hint, .project-visual:has(.scene) { display: none; }</style></noscript>

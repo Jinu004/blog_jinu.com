@@ -27,6 +27,11 @@ export async function getPublishedPosts(): Promise<Post[]> {
   return sortNewestFirst(posts);
 }
 
+/** Featured entry: a pinned post, otherwise the newest published one (or newest draft in dev). */
+export function pickFeatured(posts: Post[]): Post | undefined {
+  return posts.find((p) => p.data.featured) ?? posts.find((p) => !p.data.draft) ?? posts[0];
+}
+
 export function postPath(post: Post): string {
   return `/blog/${post.id}`;
 }

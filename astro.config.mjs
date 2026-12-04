@@ -47,9 +47,9 @@ export default defineConfig({
     }),
   ],
   markdown: {
-    // White site only: one light code theme (the CSS gives code blocks a light grey background).
+    // Dark site: one dark code theme (the CSS sets the block's background).
     shikiConfig: {
-      theme: 'github-light',
+      theme: 'github-dark-dimmed',
     },
     rehypePlugins: [rehypeImageDefaults],
   },

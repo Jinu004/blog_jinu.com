@@ -4,7 +4,7 @@ description: Phone booking is fast, trusted and needs no setup. It also has quie
 date: 2026-11-20
 category: clinic-tips
 tags: [clinics, bookings]
-draft: true
+draft: false
 ---
 
 If you run a small clinic, most of your appointments probably come in over the phone. There are good reasons for that, and they are worth stating honestly before talking about anything else.

@@ -16,7 +16,7 @@ export const WEBSITE_ID = abs('/#website');
 export function personSchema() {
   const photo = getPhoto();
   const receptionai = getReceptionAILink();
-  const sameAs = [config.links.instagram].map((v) => v.trim()).filter(Boolean);
+  const sameAs = [config.links.linkedin, config.links.github, config.links.instagram].map((v) => v.trim()).filter(Boolean);
   const [locality, region] = config.location.split(',').map((s) => s.trim());
 
   return {
@@ -50,7 +50,7 @@ export function homeSchema() {
         '@id': WEBSITE_ID,
         url: abs('/'),
         name: config.siteName,
-        description: config.tagline,
+        description: config.shortBio,
         inLanguage: config.lang,
         publisher: { '@id': PERSON_ID },
       },

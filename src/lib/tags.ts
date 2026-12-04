@@ -1,8 +1,5 @@
 import type { Post } from './posts';
 
-/** The tag used for clinic visit write-ups. Its page is /tags/clinic-visits. */
-export const DIARY_TAG = 'clinic visits';
-
 /** "Clinic visits" -> "clinic-visits" */
 export function tagSlug(tag: string): string {
   return tag

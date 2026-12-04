@@ -1,68 +1,64 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import BlogCard from '../../components/BlogCard.astro';
-import FeaturedPost from '../../components/FeaturedPost.astro';
+import Entry from '../../components/Entry.astro';
 import EmptyPosts from '../../components/EmptyPosts.astro';
-import WhatsAppCta from '../../components/WhatsAppCta.astro';
-import { getPosts } from '../../lib/posts';
+import { getPosts, pickFeatured } from '../../lib/posts';
 import { CATEGORIES, CATEGORY_KEYS, categoryLabel } from '../../lib/categories';
 
 // Published posts only in production; drafts are added in `npm run dev`. Newest first.
 const posts = await getPosts();
+const featured = pickFeatured(posts);
 
-// Featured card: a post with `featured: true`, otherwise the newest non-draft post.
-// (In `npm run dev`, when every post is a draft, it falls back to the newest post.)
-const featured =
-  posts.find((p) => p.data.featured) ?? posts.find((p) => !p.data.draft) ?? posts[0];
+// Only offer filters that lead somewhere.
+const filters = CATEGORY_KEYS.filter((key) => posts.some((p) => p.data.category === key));
 
 const searchText = (p: (typeof posts)[number]) =>
   `${p.data.title} ${p.data.description} ${categoryLabel(p.data.category)}`.toLowerCase();
 
-const subtitle = 'What I learn from visiting small clinics in Kerala, written as I go.';
+const subtitle = 'What I learn from visiting clinics, building products and taking things apart, written as I go.';
 ---
 
-<BaseLayout title="Notes from the clinics" description={subtitle}>
-  <header class="blog-head fade-up">
-    <p class="eyebrow">Blog</p>
-    <h1>Notes from the clinics</h1>
-    <p class="blog-subtitle">{subtitle}</p>
+<BaseLayout title="Journal" description={subtitle}>
+  <header class="page-head">
+    <h1 class="page-title">Notes, thoughts & discoveries.</h1>
+    <p class="page-lead">{subtitle}</p>
   </header>
 
   {
     !featured ? (
-      <EmptyPosts headingLevel="h2" />
+      <EmptyPosts />
     ) : (
-      <div class="blog-index" data-blog>
-        <div class="blog-controls">
-          <form class="search" role="search" data-search-form>
-            <input
-              type="search"
-              name="q"
-              placeholder="Search posts"
-              aria-label="Search posts by title or summary"
-              autocomplete="off"
-              data-search-input
-            />
-          </form>
-          <div class="chip-row" role="group" aria-label="Filter by category">
-            <button type="button" class="chip" data-filter="all" aria-pressed="true">
+      <div data-blog>
+        <div class="journal-tools">
+          <div class="filters" role="group" aria-label="Filter by category">
+            <button type="button" data-filter="all" aria-pressed="true">
               All
             </button>
-            {CATEGORY_KEYS.map((key) => (
-              <button type="button" class="chip" data-filter={key} aria-pressed="false">
+            {filters.map((key) => (
+              <button type="button" data-filter={key} aria-pressed="false">
                 {CATEGORIES[key].label}
               </button>
             ))}
           </div>
+          <form class="search" role="search" data-search-form>
+            <input
+              type="search"
+              name="q"
+              placeholder="Search entries"
+              aria-label="Search entries by title or summary"
+              autocomplete="off"
+              data-search-input
+            />
+          </form>
         </div>
 
-        <p class="results-count" data-count aria-live="polite"></p>
+        <p class="results-count" data-count aria-live="polite" />
 
-        <section class="featured-wrap" aria-label="Latest post" data-featured>
-          <FeaturedPost post={featured} />
+        <section aria-label="Featured entry" data-featured>
+          <Entry post={featured} headingLevel="h2" large />
         </section>
 
-        <ul class="blog-grid" aria-label="Posts">
+        <ul class="entries" aria-label="Entries">
           {posts.map((post) => (
             <li
               data-item
@@ -71,34 +67,29 @@ const subtitle = 'What I learn from visiting small clinics in Kerala, written as
               data-featured={post.id === featured.id ? 'true' : undefined}
               hidden={post.id === featured.id}
             >
-              <BlogCard post={post} headingLevel="h2" />
+              <Entry post={post} headingLevel="h2" />
             </li>
           ))}
         </ul>
 
-        <div class="card empty-card" data-empty hidden>
-          <h2>No posts match. Try another word.</h2>
-          <button type="button" class="btn btn-secondary" data-clear>
+        <div class="empty-note" data-empty hidden>
+          <p>No entries match. Try another word.</p>
+          <button type="button" class="button button-quiet" data-clear>
             Clear filters
           </button>
         </div>
 
-        <div class="load-more">
-          <button type="button" class="btn btn-secondary" data-load-more hidden>
+        <p class="load-more">
+          <button type="button" class="button button-quiet" data-load-more hidden>
             Load more
           </button>
-        </div>
+        </p>
       </div>
     )
   }
-
-  <div class="section">
-    <WhatsAppCta />
-  </div>
 </BaseLayout>
-
 <script>
-  // Instant filtering, search and "Load more". Without JavaScript every post is listed.
+  // Instant filtering, search and "Load more". Without JavaScript every entry is listed.
   const root = document.querySelector<HTMLElement>('[data-blog]');
 
   if (root) {
@@ -125,7 +116,7 @@ const subtitle = 'What I learn from visiting small clinics in Kerala, written as
       const filtering = category !== 'all' || words.length > 0;
 
       const matches = items.filter((item) => {
-        // With no filter, the newest post is shown as the featured card instead.
+        // With no filter, the featured entry is shown at the top instead.
         if (!filtering && item.dataset.featured === 'true') return false;
         if (category !== 'all' && item.dataset.category !== category) return false;
         const text = item.dataset.search ?? '';
@@ -142,15 +133,15 @@ const subtitle = 'What I learn from visiting small clinics in Kerala, written as
         count.textContent = !filtering
           ? ''
           : matches.length === 0
-            ? 'No posts match.'
-            : `${matches.length} ${matches.length === 1 ? 'post' : 'posts'} found.`;
+            ? 'No entries match.'
+            : `${matches.length} ${matches.length === 1 ? 'entry' : 'entries'} found.`;
       }
       chips.forEach((chip) =>
         chip.setAttribute('aria-pressed', String((chip.dataset.filter ?? 'all') === category)),
       );
 
       if (focusIndex !== undefined) {
-        matches[focusIndex]?.querySelector<HTMLAnchorElement>('.blog-card-title a')?.focus();
+        matches[focusIndex]?.querySelector<HTMLAnchorElement>('.entry-title a')?.focus();
       }
     };
 

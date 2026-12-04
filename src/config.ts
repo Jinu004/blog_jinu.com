@@ -1,5 +1,5 @@
 // Everything personal about the site lives in this one file.
-// Pages and components read from here; nothing personal is hard-coded elsewhere.
+// Pages and components read from here; projects and posts live in src/content/.
 //
 // Rule for links: leave a value as an empty string ("") to hide it everywhere.
 // Never put a placeholder here; an empty value is simply not shown.
@@ -9,22 +9,32 @@ export interface SiteConfig {
   siteUrl: string;
   author: string;
   location: string;
+  /** Short line under the name on the home page. */
+  role: string;
   tagline: string;
+  /** Used for search results and structured data. */
   shortBio: string;
   /** One-line author box under each post. */
   authorBlurb: string;
-  intro: string;
+  /** Home and About introduction, one string per paragraph. */
+  about: string[];
+  /** "Currently exploring" on the home page. Edit freely; order is kept. */
+  exploring: string[];
   lang: string;
   ogLocale: string;
   /** Path (inside public/) of the default social sharing image. */
   ogImage: string;
   /** Describes the default sharing image (for screen readers in social apps). */
   ogImageAlt: string;
-  /** Path (inside public/) of a profile photo, or "" to show the "JJ" monogram. */
+  /** Path (inside public/) of the profile photo used in structured data. */
   photo: string;
   links: {
     /** Full URL, e.g. "https://receptionai.in" */
     receptionai: string;
+    /** Full profile URL, e.g. "https://www.linkedin.com/in/<name>" */
+    linkedin: string;
+    /** Full profile URL, e.g. "https://github.com/<name>" */
+    github: string;
     /** Full profile URL, e.g. "https://www.instagram.com/<handle>" */
     instagram: string;
     /** Plain email address, e.g. "name@domain" (shown as a mailto link) */
@@ -44,16 +54,26 @@ export const config: SiteConfig = {
   author: 'Jinu Joy',
   location: 'Kochi, Kerala',
 
-  tagline:
-    'Building WhatsApp booking for small clinics in Kerala. Writing about what I learn from visiting them.',
+  role: 'Engineer. Builder. Founder.',
+  tagline: 'Exploring technology, building products, and turning ideas into reality.',
 
   shortBio:
-    'Engineering student and solo founder based in Kochi, Kerala. Building ReceptionAI, a WhatsApp assistant that answers patient messages and books appointments for small private clinics.',
+    'Electronics and communication engineer and founder in Kochi, Kerala. Building ReceptionAI, a WhatsApp receptionist for private clinics, along with embedded hardware and 3D printed parts.',
 
-  authorBlurb: 'Jinu Joy, Kochi. Building WhatsApp booking for small clinics.',
+  authorBlurb: 'Jinu Joy, Kochi. Engineer and founder, building WhatsApp booking for small clinics.',
 
-  intro:
-    'I visit small clinics in person to learn how they handle bookings today, and I write down what I learn here. Short, plain notes from the field, written as I go.',
+  about: [
+    'I’m an electronics and communication engineer with a strong interest in technology, product development and experimentation.',
+    'From embedded systems and electronics to artificial intelligence and software, I enjoy exploring how things work and turning ideas into functional products.',
+    'I believe the best way to understand technology is to build with it.',
+  ],
+
+  exploring: [
+    'Building AI-powered products',
+    'Embedded hardware',
+    'Computer vision and automation',
+    'Product design and prototyping',
+  ],
 
   lang: 'en-IN',
   ogLocale: 'en_IN',
@@ -61,19 +81,17 @@ export const config: SiteConfig = {
   // Social sharing image: a 1200x630 PNG (WhatsApp, Facebook, LinkedIn and X ignore SVG).
   // A post with a cover image uses its cover instead.
   ogImage: '/og-default.png',
-  ogImageAlt: 'Jinu Joy: building WhatsApp booking for small clinics in Kerala.',
+  ogImageAlt: 'The name Jinu Joy in large letters behind a precision motor. Engineer, builder, founder.',
 
-  // Profile photo. Put a square image (at least 640x640) in the public/ folder,
-  // e.g. public/jinu.jpg, and set this to '/jinu.jpg'.
-  // Leave it as '' (or if the file is missing) and a "JJ" monogram is shown instead.
   photo: '/jinu.jpeg',
 
   links: {
     receptionai: 'https://receptionai.in',
+    linkedin: '',
+    github: '',
     instagram: '',
     email: '',
-    // 96332 07915 with India's country code (91). Used by the blog's WhatsApp button,
-    // the footer and the Contact page. Set to '' to hide it everywhere.
+    // 96332 07915 with India's country code (91). Set to '' to hide it everywhere.
     whatsapp: '919633207915',
   },
 };

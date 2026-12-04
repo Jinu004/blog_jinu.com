@@ -1,0 +1,49 @@
+---
+import ChatDemo from './ChatDemo.astro';
+import { getProjects, hasPage, projectPath } from '../lib/projects';
+
+const projects = await getProjects();
+---
+
+<section class="work" id="work" aria-labelledby="work-heading">
+  <h2 class="shell section-title" id="work-heading">Things I’ve been building.</h2>
+  {
+    projects.map((project) => {
+      const { title, category, description, tech, visual, hint, link } = project.data;
+      const page = hasPage(project);
+      return (
+        <article class={`project project-${visual}`} aria-labelledby={`project-${project.id}`}>
+          <div class="project-visual">
+            {visual === 'chat' ? <ChatDemo /> : <div class="scene" data-scene={visual} />}
+            {visual === 'tray' && <p class="tray-name" data-tray-name aria-hidden="true" />}
+          </div>
+          <div class="project-text">
+            <p class="project-category">{category}</p>
+            <h3 id={`project-${project.id}`}>{page ? <a href={projectPath(project)}>{title}</a> : title}</h3>
+            <p class="project-description">{description}</p>
+            <ul class="plain-list" aria-label="Built with">
+              {tech.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+            {(page || link) && (
+              <p class="project-links">
+                {page && (
+                  <a class="text-link" href={projectPath(project)}>
+                    Read the case study<span class="sr-only"> for {title}</span>
+                  </a>
+                )}
+                {link && (
+                  <a class="text-link" href={link} rel="noopener">
+                    Visit {link.replace(/^https?:\/\//, '')}
+                  </a>
+                )}
+              </p>
+            )}
+            {hint && <p class="project-hint">{hint}</p>}
+          </div>
+        </article>
+      );
+    })
+  }
+</section>

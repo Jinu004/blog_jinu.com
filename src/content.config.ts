@@ -22,12 +22,11 @@ const blog = defineCollection({
     updated: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
-    // Pin this post as the large "Latest post" card on /blog (newest pinned post wins).
+    // Pin this post as the large entry at the top of the journal (newest pinned post wins).
     featured: z.boolean().default(false),
-    // One of: clinic-diaries, clinic-tips, building-receptionai (see src/lib/categories.ts)
+    // One of the keys in src/lib/categories.ts
     category: z.enum(CATEGORY_KEYS).default('clinic-diaries'),
     // Optional cover image in public/, e.g. { src: /images/front-desk.jpg, alt: "..." }.
-    // Without it, a green cover is drawn in code.
     cover: z
       .object({
         src: z.string().min(1),
@@ -37,4 +36,25 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+// Projects are Markdown files in src/content/projects/, shown on the home page in file order.
+// A project gets its own page at /work/<name> as soon as its file has text below the frontmatter.
+const projects = defineCollection({
+  loader: glob({
+    base: './src/content/projects',
+    pattern: '**/*.md',
+    generateId: ({ entry }) => entry.replace(/\.md$/i, '').replace(/^\d+[-_]/, '').toLowerCase(),
+  }),
+  schema: z.object({
+    title: z.string(),
+    category: z.string(),
+    description: z.string().max(160),
+    tech: z.array(z.string()).default([]),
+    // Which interactive visual to show (see src/components/Projects.astro).
+    visual: z.enum(['chat', 'board', 'print', 'tray']),
+    // One short line telling visitors how to interact with the visual.
+    hint: z.string().optional(),
+    link: z.string().url().optional(),
+  }),
+});
+
+export const collections = { blog, projects };

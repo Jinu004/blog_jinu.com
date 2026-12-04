@@ -1,0 +1,40 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ChatDemo from '../../components/ChatDemo.astro';
+import WhatsAppCta from '../../components/WhatsAppCta.astro';
+import { getProjects, hasPage, type Project } from '../../lib/projects';
+
+export async function getStaticPaths() {
+  const projects = (await getProjects()).filter(hasPage);
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { title, category, description, tech, visual, link } = project.data;
+---
+
+<BaseLayout title={title} description={description}>
+  <article>
+    <header class="case-head">
+      <a class="back-link" href="/#work">All work</a>
+      <h1 class="page-title">{title}</h1>
+      <p class="page-lead">{description}</p>
+      <dl class="facts">
+        <div><dt>Category</dt><dd>{category}</dd></div>
+        <div><dt>Involves</dt><dd>{tech.join(', ')}</dd></div>
+        {link && <div><dt>Website</dt><dd><a href={link} rel="noopener">{link.replace(/^https?:\/\//, '')}</a></dd></div>}
+      </dl>
+    </header>
+    <div class="case-body">
+      <div class="prose"><Content /></div>
+      {visual === 'chat' && <aside class="case-aside" aria-label="Try a booking"><ChatDemo /></aside>}
+    </div>
+  </article>
+  {visual === 'chat' && <WhatsAppCta />}
+</BaseLayout>

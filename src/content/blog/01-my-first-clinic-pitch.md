@@ -4,7 +4,7 @@ description: I finally walked into a clinic in Kochi to pitch a WhatsApp booking
 date: 2026-11-20
 category: clinic-diaries
 tags: [clinic visits, field notes]
-draft: true
+draft: false
 ---
 
 For weeks I had a plan to walk into a clinic and talk about what I am building. For weeks I found reasons not to. I told myself the pitch was not ready, or that I needed one more feature first. The honest reason was nerves.

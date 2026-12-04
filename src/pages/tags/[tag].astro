@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PostList from '../../components/PostList.astro';
+import Entry from '../../components/Entry.astro';
 import { config } from '../../config';
 import { getPosts, type Post } from '../../lib/posts';
 import { groupByTag } from '../../lib/tags';
@@ -21,17 +21,14 @@ interface Props {
 }
 
 const { label, posts } = Astro.props;
-const count = posts.length === 1 ? '1 post' : `${posts.length} posts`;
+const count = posts.length === 1 ? '1 entry' : `${posts.length} entries`;
 ---
 
-<BaseLayout
-  title={`Posts tagged “${label}”`}
-  description={`Posts by ${config.author} tagged “${label}”.`}
->
-  <header class="page-intro">
-    <p class="eyebrow">Tag</p>
-    <h1>{label}</h1>
-    <p>{count}. <a href="/blog">See all posts</a>.</p>
+<BaseLayout title={`Entries tagged “${label}”`} description={`Journal entries by ${config.author} tagged “${label}”.`}>
+  <header class="page-head">
+    <a class="back-link" href="/blog">All entries</a>
+    <h1 class="page-title">{label[0]?.toUpperCase() + label.slice(1)}</h1>
+    <p class="page-lead">{count} with this tag.</p>
   </header>
-  <PostList posts={posts} headingLevel="h2" />
+  {posts.map((post) => <Entry post={post} headingLevel="h2" />)}
 </BaseLayout>

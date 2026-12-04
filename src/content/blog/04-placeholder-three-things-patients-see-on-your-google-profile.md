@@ -26,6 +26,6 @@ A second point. Numbered steps also work well here:
 A third point, ending with something the reader can do this week.
 
 <figure>
-  <img src="/og-default.svg" alt="Placeholder image: the site's default sharing card with the name Jinu Joy" width="1200" height="630" />
+  <img src="/og-default.png" alt="Placeholder image: the site's default sharing card with the name Jinu Joy" width="1200" height="630" />
   <figcaption>Placeholder caption. Replace with a real photo and a one-line caption.</figcaption>
 </figure>

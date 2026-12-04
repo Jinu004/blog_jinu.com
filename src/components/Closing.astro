@@ -1,0 +1,37 @@
+---
+// Closing section on the home page and the body of /contact. On the home page the motor
+// from the hero moves here and goes back together.
+import { getLinks } from '../lib/links';
+
+export interface Props {
+  headingLevel?: 'h1' | 'h2';
+  motor?: boolean;
+}
+
+const { headingLevel = 'h2', motor = false } = Astro.props;
+const Heading = headingLevel;
+const links = getLinks();
+---
+
+<section class:list={['closing', motor && 'closing-motor']} id="contact" aria-labelledby="contact-heading">
+  {motor && <div class="closing-object" data-closing-host />}
+  <div class="shell closing-text">
+    <Heading class="closing-title" id="contact-heading">Have something interesting in mind?</Heading>
+    <p class="closing-lead">
+      I’m always interested in exploring ideas, building useful things and connecting with people who enjoy
+      creating.
+    </p>
+    <ul class="closing-links">
+      {
+        links.map((link) => (
+          <li>
+            <a href={link.href} rel={link.external ? 'noopener' : undefined}>
+              <span>{link.label}</span>
+              <span class="closing-value">{link.display}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

@@ -1,9 +1,12 @@
 ---
 import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import '@fontsource-variable/newsreader/wght.css';
+import '@fontsource-variable/newsreader/wght-italic.css';
+import portrait from '../../assets/portrait.jpg';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
-import Avatar from '../../components/Avatar.astro';
-import BlogCard from '../../components/BlogCard.astro';
+import Entry from '../../components/Entry.astro';
 import WhatsAppCta from '../../components/WhatsAppCta.astro';
 import { config } from '../../config';
 import { getPosts, postPath, readingTime, type Post } from '../../lib/posts';
@@ -75,100 +78,66 @@ const jsonLd = {
 >
   <div class="progress" aria-hidden="true"><span data-progress></span></div>
 
-  <article class="post" data-article>
-    <header class="reading post-header fade-up">
-      <a class="back-link" href="/blog"><span aria-hidden="true">←</span> All posts</a>
-      <p class="post-chip">
-        <a class="pill" href={categoryHref(category)}>{categoryLabel(category)}</a>
-      </p>
+  <article class="article" data-article>
+    <header class="article-head">
+      <a class="back-link" href="/blog">All entries</a>
       <h1>
         {title}
         {draft && <span class="badge">Draft (only visible in dev)</span>}
       </h1>
-      <p class="post-meta">
+      <p class="article-meta">
         <FormattedDate date={date} />
-        <span aria-hidden="true">·</span>
         <span>{readingTime(post.body)}</span>
-        {
-          updated && (
-            <span>
-              (updated <FormattedDate date={updated} />)
-            </span>
-          )
-        }
+        <a href={categoryHref(category)}>{categoryLabel(category)}</a>
+        {updated && <span>Updated <FormattedDate date={updated} /></span>}
       </p>
     </header>
 
-    {
-      cover && (
-        <figure class="reading post-cover">
-          <img src={cover.src} alt={cover.alt} width="1200" height="675" decoding="async" />
-        </figure>
-      )
-    }
+    {cover && <img class="article-cover" src={cover.src} alt={cover.alt} width="1200" height="675" decoding="async" />}
 
-    <div class="reading prose post-body">
+    <div class="prose">
       <Content />
     </div>
 
-    <footer class="reading post-end">
+    <footer class="article-end">
       {
         tags.length > 0 && (
-          <ul class="pill-list" aria-label="Tags">
+          <ul class="plain-list" aria-label="Tags">
             {tags.map((tag) => (
               <li>
-                <a class="pill" href={tagPath(tag)}>
-                  {tag}
-                </a>
+                <a href={tagPath(tag)}>{tag}</a>
               </li>
             ))}
           </ul>
         )
       }
-
-      <div class="share-row" aria-label="Share this post" role="group">
-        <span class="share-label">Share</span>
-        <button type="button" class="btn btn-secondary" data-copy-link data-url={url}>
-          Copy link
-        </button>
-        <a class="btn btn-secondary" href={whatsappShare} target="_blank" rel="noopener">
-          Share on WhatsApp
-        </a>
-        <span class="share-status" data-copy-status aria-live="polite"></span>
+      <div class="share" aria-label="Share this entry" role="group">
+        <button type="button" class="button button-quiet" data-copy-link data-url={url}>Copy link</button>
+        <a class="button button-quiet" href={whatsappShare} target="_blank" rel="noopener">Share on WhatsApp</a>
+        <span data-copy-status aria-live="polite"></span>
       </div>
-
-      <aside class="card author-box" aria-label="About the author">
-        <Avatar class="avatar-sm" size={160} />
-        <div class="author-box-body">
-          <p class="author-box-line">{config.authorBlurb}</p>
-          <a href="/about">More about me</a>
-        </div>
+      <aside class="author" aria-label="About the author">
+        <Image src={portrait} alt="" width={72} height={72} loading="lazy" />
+        <p>{config.authorBlurb} <a href="/about">More about me</a></p>
       </aside>
     </footer>
   </article>
 
   {
     related.length > 0 && (
-      <section class="section" aria-labelledby="more-heading">
+      <section class="related" aria-labelledby="more-heading">
         <div class="section-head">
-          <h2 id="more-heading">More posts</h2>
-          <a href="/blog">All posts</a>
+          <h2 id="more-heading">Keep reading</h2>
+          <a class="text-link" href="/blog">All entries</a>
         </div>
-        <ul class="blog-grid">
-          {related.map((p) => (
-            <li>
-              <BlogCard post={p} />
-            </li>
-          ))}
-        </ul>
+        {related.map((p) => (
+          <Entry post={p} />
+        ))}
       </section>
     )
   }
 
-  <div class="section">
-    <WhatsAppCta />
-  </div>
-
+  {category !== 'workshop' && <WhatsAppCta />}
   <!-- Thin reading progress bar. Not shown when the visitor prefers reduced motion. -->
   <script is:inline>
     (function () {

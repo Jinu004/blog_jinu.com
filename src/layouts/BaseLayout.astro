@@ -3,22 +3,37 @@ import BaseHead, { type Props as HeadProps } from '../components/BaseHead.astro'
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { config } from '../config';
+import '@fontsource-variable/geist/wght.css';
 import '../styles/global.css';
 
-export type Props = HeadProps;
+export interface Props extends HeadProps {
+  /** Full-width page that sets its own spacing (home, contact). */
+  bare?: boolean;
+}
 
-const props = Astro.props;
+const { bare = false, ...head } = Astro.props;
 ---
 
 <!doctype html>
 <html lang={config.lang}>
   <head>
-    <BaseHead {...props} />
+    <BaseHead {...head} />
+    <script is:inline>
+      // Before first paint: "js" turns on reveals, "gl" the taller 3D hero.
+      // Reduced motion, data saver, very short screens and browsers without WebGL 2 get the still version.
+      (function (d) {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        d.classList.add('js');
+        var net = navigator.connection;
+        var roomy = innerHeight >= 500;
+        if (window.WebGL2RenderingContext && roomy && !(net && net.saveData)) d.classList.add('gl');
+      })(document.documentElement);
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <Header />
-    <main id="main" class="wrap" tabindex="-1">
+    <main id="main" class:list={[!bare && 'shell page']} tabindex="-1">
       <slot />
     </main>
     <Footer />

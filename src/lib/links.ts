@@ -25,6 +25,13 @@ function instagram(): SiteLink | null {
     : null;
 }
 
+function profile(label: string, value: string): SiteLink | null {
+  const url = clean(value);
+  return url
+    ? { label, href: url, display: url.replace(/^https?:\/\/(www\.)?/, ''), external: true }
+    : null;
+}
+
 function email(): SiteLink | null {
   const address = clean(config.links.email);
   return address
@@ -55,12 +62,14 @@ const present = (links: (SiteLink | null)[]) => links.filter((l): l is SiteLink 
 
 /** All links that have a value in the config. Empty values are left out. */
 export function getLinks(): SiteLink[] {
-  return present([receptionai(), instagram(), email(), whatsapp()]);
-}
-
-/** Only the ways to contact a person (email, WhatsApp, Instagram) that have a value. */
-export function getContactMethods(): SiteLink[] {
-  return present([email(), whatsapp(), instagram()]);
+  return present([
+    email(),
+    whatsapp(),
+    profile('LinkedIn', config.links.linkedin),
+    profile('GitHub', config.links.github),
+    instagram(),
+    receptionai(),
+  ]);
 }
 
 export function getReceptionAILink(): SiteLink | null {
