@@ -66,11 +66,21 @@ function placeLabels(points: Record<PartName, { x: number; y: number }>) {
   }
 }
 
+/** On phones the motor sits between the two words and only just overlaps them. */
+function heroSlot() {
+  const name = document.querySelector<HTMLElement>('.hero-name')!;
+  const [first, last] = [...name.children] as HTMLElement[];
+  const top = name.offsetTop + first!.offsetTop + first!.offsetHeight;
+  const bottom = name.offsetTop + last!.offsetTop;
+  const overlap = first!.offsetHeight * 0.24;
+  return { centre: (top + bottom) / 2, size: Math.min(bottom - top + overlap * 2, innerWidth * 0.84) };
+}
+
 async function startCore() {
   if (!coreHost || !root.classList.contains('gl')) return;
   try {
     const { mountCore } = await import('../three/core');
-    core = mountCore(coreHost, { onFirstFrame: () => coreHost.classList.add('is-live') });
+    core = mountCore(coreHost, { slot: heroSlot, onFirstFrame: () => coreHost.classList.add('is-live') });
     core.onAnchors(placeLabels);
     onScroll();
 

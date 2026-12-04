@@ -719,13 +719,21 @@ main:focus {
 }
 
 @media (max-width: 760px), (max-aspect-ratio: 17/20) {
+  /* The name fills the space between the header and the copy, the motor the gap in it. */
+  .hero-opening {
+    --name-top: calc(var(--header) + 1svh);
+    --name-room: calc(100svh - var(--name-top) - 13rem - 6svh);
+    --name-size: min(33vw, var(--name-room) * 0.31);
+    --name-height: min(var(--name-room), var(--name-size) * 1.2 + 80vw);
+  }
+
   .hero-name {
-    inset: calc(var(--header) + 1svh) var(--gutter) auto;
-    height: 52svh;
+    inset: var(--name-top) var(--gutter) auto;
+    height: var(--name-height);
     flex-direction: column;
     align-items: flex-start;
     padding: 0;
-    font-size: min(37vw, 23svh);
+    font-size: var(--name-size);
   }
 
   .hero-name span:last-child {
@@ -733,8 +741,8 @@ main:focus {
   }
 
   .hero-still {
-    top: 37%;
-    width: min(128vw, 70svh);
+    top: calc(var(--name-top) + var(--name-height) / 2);
+    width: calc((var(--name-height) - var(--name-size) * 1.2) * 2.1);
   }
 
   .hero-copy {
@@ -772,6 +780,19 @@ main:focus {
   .gl .hero-headline {
     top: calc(var(--header) + 1.25rem);
     bottom: auto;
+  }
+}
+
+/* The smallest phones: keep the copy to two lines and one row of buttons. */
+@media (max-width: 350px) {
+  .hero-text {
+    max-width: none;
+    font-size: 0.875rem;
+  }
+
+  .hero-actions .button {
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
   }
 }
 

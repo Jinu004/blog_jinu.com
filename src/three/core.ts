@@ -322,7 +322,12 @@ function buildMotor(lite: boolean) {
   return { bezel, rotor, coils, bearing, board, housing };
 }
 
-export function mountCore(host: HTMLElement, options: StageOptions = {}): Core {
+export interface CoreOptions extends StageOptions {
+  /** Upright screens: where the assembled motor goes, in canvas pixels. */
+  slot?: () => { centre: number; size: number };
+}
+
+export function mountCore(host: HTMLElement, options: CoreOptions = {}): Core {
   let explodeTarget = 0;
   let anchors: Parameters<Core['onAnchors']>[0] | undefined;
 
@@ -367,6 +372,7 @@ export function mountCore(host: HTMLElement, options: StageOptions = {}): Core {
       let closedSize = 1;
       let openSize = 1;
       let visibleWide = 1;
+      let closedY = 0.22;
       let entrance = still ? 1 : 0;
       let explode = 0;
 
@@ -384,6 +390,13 @@ export function mountCore(host: HTMLElement, options: StageOptions = {}): Core {
           openSize = portrait
             ? closedSize * 0.64
             : Math.min((visibleHeight * 0.46) / 3.05, visibleWidth / 9.9);
+          closedY = portrait ? 0.64 : 0.22;
+          const slot = portrait && options.slot?.();
+          if (slot) {
+            // Seen at an angle, the 3.05 wide motor takes up about 3.27 units.
+            closedSize = ((slot.size / h) * visibleHeight) / 3.27;
+            closedY = (0.5 - slot.centre / h) * visibleHeight;
+          }
         },
         update({ pointer, time, delta }) {
           entrance = Math.min(1, entrance + delta / 2.4);
@@ -411,7 +424,7 @@ export function mountCore(host: HTMLElement, options: StageOptions = {}): Core {
           rig.rotation.set(-pointer.y * 0.13 + drift, pointer.x * 0.2 + (1 - arrive) * -1.1, 0);
           rig.scale.setScalar(mix(0.82, 1, arrive) * mix(closedSize, openSize, open));
           // Make room for the headline below (landscape) or the labels beside (portrait).
-          rig.position.set(portrait ? -0.165 * visibleWide * open : 0, portrait ? mix(0.64, -0.35, open) : mix(0.22, 0.28, open), 0);
+          rig.position.set(portrait ? -0.165 * visibleWide * open : 0, mix(closedY, portrait ? -0.35 : 0.28, open), 0);
 
           if (anchors) {
             scene.updateMatrixWorld();
