@@ -468,7 +468,11 @@ main:focus {
   height: 100svh;
   min-height: 34rem;
   overflow: hidden;
-  background: radial-gradient(ellipse 60% 55% at 50% 44%, #131924 0%, rgba(8, 10, 15, 0) 100%);
+  /* A faint copper backlight behind the motor, over the cool studio falloff. */
+  --glow-y: 44%;
+  background:
+    radial-gradient(circle min(34vw, 46svh) at 50% var(--glow-y), rgba(217, 151, 106, 0.09), rgba(217, 151, 106, 0) 100%),
+    radial-gradient(ellipse 60% 55% at 50% 44%, #131924 0%, rgba(8, 10, 15, 0) 100%);
 }
 
 .gl .hero {
@@ -526,6 +530,16 @@ main:focus {
 .scene canvas {
   width: 100%;
   height: 100%;
+}
+
+/* The motor's first frame fades in instead of appearing at once. */
+.hero-object canvas {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.hero-object.is-live canvas {
+  opacity: 1;
 }
 
 .hero-still {
@@ -725,6 +739,7 @@ main:focus {
     --name-room: calc(100svh - var(--name-top) - 13rem - 6svh);
     --name-size: min(33vw, var(--name-room) * 0.31);
     --name-height: min(var(--name-room), var(--name-size) * 1.2 + 80vw);
+    --glow-y: calc(var(--name-top) + var(--name-height) / 2);
   }
 
   .hero-name {
@@ -907,6 +922,10 @@ main:focus {
 
 .project-visual {
   position: relative;
+}
+
+/* The chat sits on a panel; the 3D scenes float on the page. */
+.project-chat .project-visual {
   background: var(--bg-raised);
 }
 
@@ -931,6 +950,12 @@ main:focus {
   opacity: 1;
 }
 
+/* The print bed and nozzle reach the edges of their frame: fade them out softly. */
+.project-print .scene {
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 62%, transparent 98%);
+  mask-image: radial-gradient(ellipse at center, #000 62%, transparent 98%);
+}
+
 .project h3 {
   font-size: clamp(2.25rem, 1.5rem + 3vw, 4.25rem);
   line-height: 1;
@@ -947,7 +972,7 @@ main:focus {
 
 .project-category {
   margin-bottom: 1rem;
-  color: var(--muted);
+  color: var(--copper);
   font-size: var(--text-s);
 }
 

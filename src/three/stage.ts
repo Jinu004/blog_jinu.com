@@ -6,6 +6,7 @@ import {
   ACESFilmicToneMapping,
   BackSide,
   BoxGeometry,
+  DirectionalLight,
   Color,
   Mesh,
   MeshBasicMaterial,
@@ -129,6 +130,11 @@ export function createStage(
   const scene = new Scene();
   scene.environment = studioEnvironment(renderer);
   const camera = new PerspectiveCamera(28, 1, 0.1, 60);
+  // Warm side fill, low and to the right: ties the metal to the site's copper.
+  const warm = new DirectionalLight(0xd9976a, 0.8);
+  warm.position.set(5, -2.5, 4);
+  scene.add(warm);
+
   const content = build({ renderer, scene, camera, lite, still });
 
   const maxRatio = lite ? 1.5 : 1.75;
