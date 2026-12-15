@@ -47,8 +47,9 @@ Write text below the second `---` and the project gets its own page at `/work/<n
 | `src/components/ChatDemo.astro` | The sample booking conversation. |
 | `src/components/Entry.astro` | One journal entry in a list. |
 | `src/scripts/home.ts` | Loads the 3D scenes when they are needed and ties them to scrolling. |
+| `src/scripts/bats.ts` | The bats that cross the screen now and then, on every page. |
 | `src/three/stage.ts` | Shared 3D runtime: lighting, resolution, pausing, clean-up. |
-| `src/three/core.ts`, `board.ts`, `print.ts`, `tray.ts` | The motor, the circuit board, the 3D print and the parts tray. All modelled in code, no model files. |
+| `src/three/haunt.ts`, `board.ts`, `print.ts`, `tray.ts` | The haunted opening (moon, fog, tree, ghost and bats), the circuit board, the 3D print and the parts tray. All modelled in code, no model files. |
 | `src/lib/` | Loading posts and projects, dates, tags, links, structured data. |
 | `public/_redirects` | Cloudflare redirects: `/work` to the projects, `/journal` to `/blog`. |
 | `astro.config.mjs` | Site URL, sitemap, URL style, code highlighting, image alt-text check. |
@@ -58,11 +59,15 @@ Write text below the second `---` and the project gets its own page at `/work/<n
 
 - Text is on screen first. Three.js loads after the page, and each project scene loads shortly before it scrolls into view.
 - Scenes draw only while visible. Resolution is capped and drops further if frames get slow. Phones get simpler geometry and no shadows.
-- With reduced motion, data saver, no WebGL or no JavaScript, the home page shows a still picture of the motor (`src/assets/motor.webp`) and a short, normal page.
+- With reduced motion, data saver, no WebGL or no JavaScript, the home page shows a still picture of the ghost and bats (`src/assets/haunt.webp`) and a short, normal page. Reduced motion also stops the film grain and the bats crossing the screen.
+
+### The haunted design
+
+The site was redesigned around a haunted night scene in December 2026. The earlier design, built around a 3D motor, is kept in Git under the tag `design-motor`; `git checkout design-motor` shows it, and `git diff design-motor` shows what changed.
 
 ### Fonts
 
-Geist for the interface and Newsreader for the body of journal posts, both served from this site through `@fontsource-variable`.
+Geist for the interface, Newsreader italic for headings and Newsreader for the body of journal posts, both served from this site through `@fontsource-variable`.
 
 ## Icons
 
@@ -209,7 +214,7 @@ After every push to `main`, Cloudflare Pages rebuilds and publishes the site aut
 
 Link previews on WhatsApp, Facebook, X and LinkedIn need a PNG or JPG; most of them ignore SVG.
 
-`public/og-default.png` (1200 × 630: the name, the motor and the tagline) is the default sharing image, set by `ogImage` in `src/config.ts`, with its description in `ogImageAlt`. A post with a `cover` uses its cover instead. To replace it, save a new 1200 × 630 PNG under the same name.
+`public/og-default.png` (1200 × 630: the name, the ghost and the bats under the moon) is the default sharing image, set by `ogImage` in `src/config.ts`, with its description in `ogImageAlt`. A post with a `cover` uses its cover instead. To replace it, save a new 1200 × 630 PNG under the same name.
 
 ## SEO
 

@@ -1,11 +1,11 @@
 // Home page choreography: loads the 3D scenes when they are needed and ties them to scroll.
-import type { Core, PartName } from '../three/core';
+import type { Haunt } from '../three/haunt';
 import type { Print } from '../three/print';
 
 const root = document.documentElement;
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const hero = document.querySelector<HTMLElement>('[data-hero]');
-const coreHost = document.querySelector<HTMLElement>('[data-core-host]');
+const sceneHost = document.querySelector<HTMLElement>('[data-scene-host]');
 const closingHost = document.querySelector<HTMLElement>('[data-closing-host]');
 
 /** Run once, shortly before an element scrolls into view. */
@@ -21,9 +21,9 @@ function whenNear(element: Element, run: () => void, margin = '600px') {
   observer.observe(element);
 }
 
-// ---------- Hero and closing section (they share one motor) ----------
+// ---------- Hero and closing section (they share one scene) ----------
 
-let core: Core | undefined;
+let haunt: Haunt | undefined;
 let atClosing = false;
 
 function heroProgress() {
@@ -39,14 +39,13 @@ function onScroll() {
     const p = heroProgress();
     hero.style.setProperty('--leave', clamp01(p / 0.2).toFixed(3));
     hero.style.setProperty('--headline', clamp01((p - 0.42) / 0.14).toFixed(3));
-    hero.style.setProperty('--labels', clamp01((p - 0.58) / 0.1).toFixed(3));
     hero.classList.toggle('has-left', p > 0.2);
-    core?.setExplode(clamp01((p - 0.06) / 0.54));
+    haunt?.setProgress(clamp01((p - 0.04) / 0.56));
   }
   if (closingHost && atClosing) {
-    // The motor goes back together as the closing section arrives.
+    // The ghost rises out of the fog as the closing section arrives.
     const box = closingHost.getBoundingClientRect();
-    core?.setExplode(1 - clamp01((innerHeight - box.top) / (Math.min(box.height, innerHeight) * 0.95)));
+    haunt?.setProgress(clamp01((innerHeight - box.top) / (Math.min(box.height, innerHeight) * 0.95)));
   }
 }
 
@@ -57,31 +56,21 @@ const queue = () => {
   requestAnimationFrame(onScroll);
 };
 
-function placeLabels(points: Record<PartName, { x: number; y: number }>) {
-  if (atClosing) return;
-  for (const label of document.querySelectorAll<HTMLElement>('[data-label]')) {
-    const point = points[label.dataset.label as PartName];
-    label.style.setProperty('--x', `${point.x.toFixed(1)}px`);
-    label.style.setProperty('--y', `${point.y.toFixed(1)}px`);
-  }
-}
-
-/** On phones the motor sits between the two words and only just overlaps them. */
+/** On phones the ghost sits between the two words and only just overlaps them. */
 function heroSlot() {
   const name = document.querySelector<HTMLElement>('.hero-name')!;
   const [first, last] = [...name.children] as HTMLElement[];
   const top = name.offsetTop + first!.offsetTop + first!.offsetHeight;
   const bottom = name.offsetTop + last!.offsetTop;
-  const overlap = first!.offsetHeight * 0.24;
-  return { centre: (top + bottom) / 2, size: Math.min(bottom - top + overlap * 2, innerWidth * 0.84) };
+  const overlap = first!.offsetHeight * 0.2;
+  return { centre: (top + bottom) / 2, size: Math.min(bottom - top + overlap * 2, innerHeight * 0.5) };
 }
 
-async function startCore() {
-  if (!coreHost || !root.classList.contains('gl')) return;
+async function startScene() {
+  if (!sceneHost || !root.classList.contains('gl')) return;
   try {
-    const { mountCore } = await import('../three/core');
-    core = mountCore(coreHost, { slot: heroSlot, onFirstFrame: () => coreHost.classList.add('is-live') });
-    core.onAnchors(placeLabels);
+    const { mountHaunt } = await import('../three/haunt');
+    haunt = mountHaunt(sceneHost, { slot: heroSlot, onFirstFrame: () => sceneHost.classList.add('is-live') });
     onScroll();
 
     if (closingHost) {
@@ -89,7 +78,8 @@ async function startCore() {
         const visible = entries[entries.length - 1]!.isIntersecting;
         if (visible === atClosing) return;
         atClosing = visible;
-        core!.moveTo(visible ? closingHost : coreHost);
+        haunt!.setMode(visible ? 'closing' : 'hero');
+        haunt!.moveTo(visible ? closingHost : sceneHost);
         onScroll();
       }, { rootMargin: '100px' }).observe(closingHost);
     }
@@ -107,8 +97,8 @@ onScroll();
 // Let the page finish loading first; the name and text are already on screen.
 const idle = (run: () => void) =>
   'requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 600 }) : setTimeout(run, 120);
-if (document.readyState === 'complete') idle(startCore);
-else addEventListener('load', () => idle(startCore), { once: true });
+if (document.readyState === 'complete') idle(startScene);
+else addEventListener('load', () => idle(startScene), { once: true });
 
 // ---------- Project scenes ----------
 

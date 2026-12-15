@@ -1,19 +1,13 @@
 ---
-// Full-screen opening. With WebGL the section is taller than the screen: the motor is
-// pinned and comes apart as the visitor scrolls. Without it (or with reduced motion)
-// it is a normal full-screen section with a still picture.
+// Full-screen opening. With WebGL the section is taller than the screen and the haunted
+// scene is pinned: the bats scatter and the ghost drifts off towards the moon as the
+// visitor scrolls. Without it (or with reduced motion) it is a normal full-screen section
+// with a still picture.
 import { Image } from 'astro:assets';
-import motor from '../assets/motor.webp';
+import haunt from '../assets/haunt.webp';
 import { config } from '../config';
 
 const [first, ...rest] = config.siteName.split(' ');
-const labels = [
-  { part: 'bezel', name: 'Product design' },
-  { part: 'rotor', name: 'Prototyping' },
-  { part: 'coils', name: 'Electronics' },
-  { part: 'board', name: 'Embedded systems' },
-  { part: 'housing', name: '3D printing' },
-];
 ---
 
 <section class="hero" id="top" data-hero aria-label={config.siteName}>
@@ -23,8 +17,8 @@ const labels = [
         <span aria-hidden="true">{first}</span>
         <span aria-hidden="true">{rest.join(' ')}</span>
       </h1>
-      <div class="hero-object" data-core-host>
-        <Image class="hero-still" src={motor} alt="" widths={[640, 1000, 1400]} sizes="min(100vw, 1100px)" loading="lazy" />
+      <div class="hero-object" data-scene-host>
+        <Image class="hero-still" src={haunt} alt="" widths={[640, 1000, 1400]} sizes="min(100vw, 1100px)" loading="lazy" />
       </div>
       <div class="hero-copy shell">
         <div>
@@ -36,12 +30,9 @@ const labels = [
           <a class="button button-quiet" href="#journal">Read my journal</a>
         </p>
       </div>
-      <p class="hero-cue" aria-hidden="true">Scroll to take it apart</p>
+      <p class="hero-cue" aria-hidden="true">Scroll, if you dare</p>
     </div>
 
-    <ul class="hero-labels" aria-hidden="true">
-      {labels.map((label) => <li data-label={label.part}>{label.name}</li>)}
-    </ul>
     <h2 class="hero-headline" id="about-heading">Curiosity drives everything I build.</h2>
   </div>
 </section>

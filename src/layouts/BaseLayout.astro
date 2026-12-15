@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { config } from '../config';
 import '@fontsource-variable/geist/wght.css';
+import '@fontsource-variable/newsreader/wght-italic.css';
 import '../styles/global.css';
 
 export interface Props extends HeadProps {
@@ -37,5 +38,8 @@ const { bare = false, ...head } = Astro.props;
       <slot />
     </main>
     <Footer />
+    <script>
+      import '../scripts/bats';
+    </script>
   </body>
 </html>

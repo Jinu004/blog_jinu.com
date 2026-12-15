@@ -1,6 +1,7 @@
 /* One stylesheet for the whole site.
-   Type: Geist for everything, Newsreader for the body of journal entries (loaded there only).
-   Colour: near-black blue, one cool accent, and the motor's copper where something is live.
+   Type: Geist for text, Newsreader italic for headings and the body of journal entries.
+   Colour: a night palette: near-black blue, moonlight for the accent, candlelight where something is live.
+   Atmosphere: film grain, a vignette, and the haunted scene on the home page.
    Structure: hairlines and space instead of boxes. */
 
 /* ---------- Tokens ---------- */
@@ -12,8 +13,8 @@
   --bg-raised: #10141c;
   --text: #f4f5f7;
   --muted: #9299a6; /* 6.9:1 on --bg */
-  --accent: #a6b8d5;
-  --copper: #d9976a;
+  --accent: #b4c3dd; /* moonlight */
+  --copper: #e0a15e; /* candlelight */
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.2);
 
@@ -194,6 +195,18 @@ main:focus {
   font-size: var(--text-2xl);
   line-height: 1;
   letter-spacing: -0.045em;
+}
+
+/* Headings read like the title cards of an old ghost story. */
+.section-title,
+.page-title,
+.closing-title,
+.hero-headline,
+.project-text h3 {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.025em;
 }
 
 .page-title {
@@ -458,7 +471,6 @@ main:focus {
 .hero {
   --leave: 0;
   --headline: 0;
-  --labels: 0;
   position: relative;
 }
 
@@ -468,11 +480,11 @@ main:focus {
   height: 100svh;
   min-height: 34rem;
   overflow: hidden;
-  /* A faint copper backlight behind the motor, over the cool studio falloff. */
+  /* Moonlit sky: a cold wash from the upper right, darker towards the ground. */
   --glow-y: 44%;
   background:
-    radial-gradient(circle min(34vw, 46svh) at 50% var(--glow-y), rgba(217, 151, 106, 0.09), rgba(217, 151, 106, 0) 100%),
-    radial-gradient(ellipse 60% 55% at 50% 44%, #131924 0%, rgba(8, 10, 15, 0) 100%);
+    radial-gradient(ellipse 70% 60% at 72% 18%, rgba(120, 140, 180, 0.16), rgba(8, 10, 15, 0) 100%),
+    radial-gradient(ellipse 60% 55% at 50% var(--glow-y), #121722 0%, rgba(8, 10, 15, 0) 100%);
 }
 
 .gl .hero {
@@ -665,40 +677,9 @@ main:focus {
 }
 
 /* Labels follow the parts of the open motor. */
-.hero-labels {
-  display: none;
-}
 
-.gl .hero-labels {
-  display: block;
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  opacity: var(--labels);
-}
 
-.hero-labels li {
-  --rise: 2.6rem;
-  position: absolute;
-  top: 0;
-  left: 0;
-  font-size: var(--text-s);
-  line-height: 1;
-  white-space: nowrap;
-  transform: translate(var(--x, 0), var(--y, 0)) translate(-50%, calc(-100% - var(--rise)));
-}
 
-.hero-labels li::after {
-  content: '';
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  left: 50%;
-  width: 1px;
-  height: calc(var(--rise) * var(--labels) - 0.7rem);
-  background: var(--accent);
-}
 
 .hero-headline {
   max-width: 14ch;
@@ -727,9 +708,6 @@ main:focus {
     display: none;
   }
 
-  .hero-labels li:last-child {
-    --rise: 4.4rem;
-  }
 }
 
 @media (max-width: 760px), (max-aspect-ratio: 17/20) {
@@ -780,17 +758,7 @@ main:focus {
   }
 
   /* Labels to the right of the parts, headline above them. */
-  .hero-labels li {
-    transform: translate(var(--x, 0), var(--y, 0)) translate(1.5rem, -50%);
-    font-size: 0.875rem;
-  }
 
-  .hero-labels li::after {
-    top: 50%;
-    left: -1.3rem;
-    width: calc(0.95rem * var(--labels));
-    height: 1px;
-  }
 
   .gl .hero-headline {
     top: calc(var(--header) + 1.25rem);
@@ -2061,10 +2029,13 @@ pre.astro-code {
   height: 80vw;
   max-height: 60svh;
   pointer-events: none;
+  /* The fog and the moonlight fade out instead of ending at the canvas edge. */
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
 }
 
 @media (min-width: 900px) {
-  .closing-motor {
+  .closing-scene {
     display: flex;
     align-items: center;
     min-height: 100svh;
@@ -2075,6 +2046,104 @@ pre.astro-code {
     inset: 0 -4% 0 42%;
     height: auto;
     max-height: none;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 30%);
+    mask-image: linear-gradient(to right, transparent, #000 30%);
+  }
+}
+
+/* ---------- Atmosphere ---------- */
+
+/* Film grain and a vignette over everything; neither takes pointer events. */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  pointer-events: none;
+}
+
+body::before {
+  background: radial-gradient(ellipse 120% 100% at 50% 45%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+body::after {
+  inset: -50%;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.9s steps(5) infinite;
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -4%); }
+  60% { transform: translate(-4%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Links and buttons flicker once, like a candle catching, when they are pointed at. */
+@media (hover: hover) {
+  .closing-links a:hover,
+  .button:hover,
+  .nav-desktop a:hover {
+    animation: flicker 0.45s steps(1);
+  }
+}
+
+@keyframes flicker {
+  0% { opacity: 1; }
+  15% { opacity: 0.35; }
+  30% { opacity: 1; }
+  45% { opacity: 0.6; }
+  60% { opacity: 1; }
+}
+
+/* Bats that cross the screen now and then (scripts/bats.ts). */
+.night-bat {
+  position: fixed;
+  z-index: 39;
+  top: 0;
+  left: 0;
+  width: 2.4rem;
+  color: #05060a;
+  pointer-events: none;
+  offset-rotate: 0deg;
+  filter: drop-shadow(0 0 1px rgba(200, 212, 235, 0.7)) drop-shadow(0 0 8px rgba(180, 195, 221, 0.35));
+}
+
+.night-bat svg {
+  width: 100%;
+  overflow: visible;
+}
+
+.night-bat .wing {
+  transform-box: fill-box;
+  animation: flap 0.16s ease-in-out infinite alternate;
+}
+
+.night-bat .wing-left {
+  transform-origin: right center;
+}
+
+.night-bat .wing-right {
+  transform-origin: left center;
+}
+
+@keyframes flap {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(-0.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::after,
+  .night-bat {
+    animation: none;
+  }
+
+  .night-bat {
+    display: none;
   }
 }
 

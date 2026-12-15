@@ -1,20 +1,20 @@
 ---
-// Closing section on the home page and the body of /contact. On the home page the motor
-// from the hero moves here and goes back together.
+// Closing section on the home page and the body of /contact. On the home page the haunted
+// scene from the hero moves here and the ghost rises out of the fog.
 import { getLinks } from '../lib/links';
 
 export interface Props {
   headingLevel?: 'h1' | 'h2';
-  motor?: boolean;
+  scene?: boolean;
 }
 
-const { headingLevel = 'h2', motor = false } = Astro.props;
+const { headingLevel = 'h2', scene = false } = Astro.props;
 const Heading = headingLevel;
 const links = getLinks();
 ---
 
-<section class:list={['closing', motor && 'closing-motor']} id="contact" aria-labelledby="contact-heading">
-  {motor && <div class="closing-object" data-closing-host />}
+<section class:list={['closing', scene && 'closing-scene']} id="contact" aria-labelledby="contact-heading">
+  {scene && <div class="closing-object" data-closing-host />}
   <div class="shell closing-text">
     <Heading class="closing-title" id="contact-heading">Have something interesting in mind?</Heading>
     <p class="closing-lead">
