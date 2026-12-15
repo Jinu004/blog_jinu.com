@@ -820,6 +820,7 @@ main:focus {
 }
 
 .about-portrait {
+  max-width: 13rem;
   overflow: hidden;
 }
 
@@ -868,13 +869,14 @@ main:focus {
   }
 
   .about-portrait {
-    grid-column: 1 / 6;
+    grid-column: 2 / 5;
+    max-width: 16rem;
     align-self: start;
   }
 
   .about-text {
-    grid-column: 7 / -1;
-    padding-top: clamp(2rem, 9vw, 9rem);
+    grid-column: 6 / -1;
+    padding-top: clamp(1rem, 4vw, 4rem);
   }
 
   .about-page .about-text {
