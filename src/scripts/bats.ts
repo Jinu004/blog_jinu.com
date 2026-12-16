@@ -33,8 +33,11 @@ function fly(delay = 0, scale = 1, lift = 0) {
   const wobble = bat.animate(
     [
       { offsetDistance: '0%', transform: 'rotate(-6deg)' },
-      { offsetDistance: '35%', transform: 'rotate(8deg)', offset: 0.35 },
-      { offsetDistance: '70%', transform: 'rotate(-10deg)', offset: 0.7 },
+      { offsetDistance: '18%', transform: 'rotate(10deg) translateY(-6px)', offset: 0.18 },
+      { offsetDistance: '35%', transform: 'rotate(-4deg) translateY(5px)', offset: 0.35 },
+      { offsetDistance: '52%', transform: 'rotate(12deg) translateY(-8px)', offset: 0.52 },
+      { offsetDistance: '70%', transform: 'rotate(-10deg) translateY(4px)', offset: 0.7 },
+      { offsetDistance: '85%', transform: 'rotate(6deg) translateY(-5px)', offset: 0.85 },
       { offsetDistance: '100%', transform: 'rotate(4deg)' },
     ],
     { duration, delay, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'both' },
@@ -117,8 +120,12 @@ function followCursor() {
       const angle = f.phase + (now / 1000) * f.speed;
       // When the pointer rests, the bats drift outwards and fade.
       const r = f.radius * (resting ? 3 : 1);
-      const tx = mx + Math.cos(angle) * r;
-      const ty = my + Math.sin(angle) * r * 0.6 - 10;
+      const t = now / 1000;
+      // Bats never fly a smooth line: small, quick sideways and vertical jinks.
+      const jx = Math.sin(t * 9.1 + f.phase * 3) * 6 + Math.sin(t * 23 + f.phase) * 2;
+      const jy = Math.sin(t * 11.7 + f.phase * 5) * 5 + Math.sin(t * 19 + f.phase * 2) * 2;
+      const tx = mx + Math.cos(angle) * r + jx;
+      const ty = my + Math.sin(angle) * r * 0.6 - 10 + jy;
       f.vx += ((tx - f.x) * f.stiffness - f.vx * 9) * dt;
       f.vy += ((ty - f.y) * f.stiffness - f.vy * 9) * dt;
       f.x += f.vx * dt;

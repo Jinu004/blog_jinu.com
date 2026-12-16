@@ -81,7 +81,7 @@ export const config: SiteConfig = {
   // Social sharing image: a 1200x630 PNG (WhatsApp, Facebook, LinkedIn and X ignore SVG).
   // A post with a cover image uses its cover instead.
   ogImage: '/og-default.png',
-  ogImageAlt: 'The name Jinu Joy in large letters behind a sheet ghost and a swarm of bats under the moon. Engineer, builder, founder.',
+  ogImageAlt: 'The name Jinu Joy in large letters behind a hooded spectre and a swarm of bats, under a clouded moon above a misty pine forest. Engineer, builder, founder.',
 
   photo: '/jinu.jpeg',
 

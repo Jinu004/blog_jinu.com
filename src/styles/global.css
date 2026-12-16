@@ -2120,7 +2120,7 @@ body::after {
 
 .night-bat .wing {
   transform-box: fill-box;
-  animation: flap 0.16s ease-in-out infinite alternate;
+  animation: flap 0.11s cubic-bezier(0.5, 0, 0.3, 1) infinite alternate;
 }
 
 .night-bat .wing-left {
@@ -2145,12 +2145,12 @@ body::after {
 }
 
 .cursor-bat .wing {
-  animation-duration: 0.12s;
+  animation-duration: 0.09s;
 }
 
 @keyframes flap {
   from { transform: scaleY(1); }
-  to { transform: scaleY(-0.35); }
+  to { transform: scaleY(-0.55) scaleX(0.85); }
 }
 
 @media (prefers-reduced-motion: reduce) {
